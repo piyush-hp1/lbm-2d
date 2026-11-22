@@ -88,5 +88,4 @@ f_one = collide_cell(f_cell, 1.0)
 rho = f_cell.sum()
 u = np.array([mom_x_before / rho, mom_y_before / rho])
 assert np.allclose(f_one, equilibrium(rho, u)), "Collision test 3 failed: tau=1 did not reach equilibrium"
-
 print("Collision tests passed")
