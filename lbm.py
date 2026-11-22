@@ -58,3 +58,35 @@ for _ in range(4):
 assert np.allclose(f[:, 2, 2], 1.0), "Streaming test 3 failed: packets did not return to the centre"
 
 print("Streaming tests passed")
+
+def collide_cell(f,tau):
+    rho = f.sum()
+    ux = (f * c[:,0]).sum()/rho
+    uy = (f * c[:,1]).sum()/rho
+    u = np.array([ux , uy])
+    feq = equilibrium(rho,u)
+    f_new = f - (f- feq)/tau
+    return f_new
+
+# for collision tests
+f_cell = w.copy() # still air density 1 and no velocity
+f_cell[1] += 0.05
+
+f_new = collide_cell(f_cell,2.0)
+
+assert np.isclose(f_new.sum(),f_cell.sum()),"Collision test 1 failed mass is not conserved"
+
+mom_x_before = (f_cell * c[:, 0]).sum()
+mom_x_after = (f_new * c[:, 0]).sum()
+assert np.isclose(mom_x_before, mom_x_after),"Collsion test 2 failed x moment is not conserved"
+
+mom_y_before = (f_cell * c[:, 1]).sum()
+mom_y_after = (f_new * c[:, 1]).sum()
+assert np.isclose(mom_y_before, mom_y_after),"Collsion test 2 failed y moment is not conserved"
+
+f_one = collide_cell(f_cell, 1.0)
+rho = f_cell.sum()
+u = np.array([mom_x_before / rho, mom_y_before / rho])
+assert np.allclose(f_one, equilibrium(rho, u)), "Collision test 3 failed: tau=1 did not reach equilibrium"
+
+print("Collision tests passed")
