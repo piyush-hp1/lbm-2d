@@ -33,7 +33,11 @@ print("Equilibrium tests passes")
 
 def stream(f):
     for i in range(9):
-        f[i]=np.roll(f[i], shift=(c[i,0],c[i,1]), axis=(0,1))
+        f[i]=np.roll(
+            f[i], 
+            shift=(c[i,0],c[i,1]), 
+            axis=(0,1)
+        )
     return f
 
 nx, ny = 5, 5
