@@ -89,3 +89,39 @@ rho = f_cell.sum()
 u = np.array([mom_x_before / rho, mom_y_before / rho])
 assert np.allclose(f_one, equilibrium(rho, u)), "Collision test 3 failed: tau=1 did not reach equilibrium"
 print("Collision tests passed")
+
+def collide_grid(f, tau):
+    nx, ny = f.shape[1], f.shape[2]
+    for x in range(nx):
+        for y in range(ny):
+            f[:, x, y] = collide_cell(f[:, x, y], tau)
+    return f
+
+nx, ny = 10, 10
+u0 = np.array([0.1, 0.0])
+tau = 1.0
+
+f = np.zeros((9, nx, ny))
+for x in range(nx):
+    for y in range(ny):
+        f[:, x, y] = equilibrium(1.0, u0)
+
+mass_start = f.sum()                      
+
+for step in range(100):
+    f = stream(f)                         
+    f = collide_grid(f, tau)              
+
+assert np.isclose(f.sum(), mass_start), "Breeze test 1 failed: mass changed"
+
+for x in range(nx):
+    for y in range(ny):
+        cell = f[:, x, y]
+        rho = cell.sum()
+        ux = (cell * c[:, 0]).sum() / rho
+        uy = (cell * c[:, 1]).sum() / rho
+        assert np.isclose(rho, 1.0), f"Breeze test 2 failed: density at ({x},{y})"
+        assert np.isclose(ux, 0.1), f"Breeze test 2 failed: ux at ({x},{y})"
+        assert np.isclose(uy, 0.0), f"Breeze test 2 failed: uy at ({x},{y})"
+
+print("Breeze tests passed")
