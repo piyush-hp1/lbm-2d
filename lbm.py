@@ -125,3 +125,29 @@ for x in range(nx):
         assert np.isclose(uy, 0.0), f"Breeze test 2 failed: uy at ({x},{y})"
 
 print("Breeze tests passed")
+
+nx, ny = 16, 32
+U0 = 0.01
+tau = 1.0
+k = 2 * np.pi / ny              # wavenumber: one wave over the tunnel height
+nu = (tau - 0.5) / 3 
+
+f = np.zeros((9, nx, ny))
+for x in range(nx):
+    for y in range(ny):
+        u = np.array([U0 * np.sin(k * y), 0.0])
+        f[:, x, y] = equilibrium(1.0, u)
+
+steps = 100
+for step in range(steps):
+    f = stream(f)
+    f = collide_grid(f, tau)
+
+cell = f[:, 0, 8]
+rho = cell.sum()
+U_measured = (cell * c[:, 0]).sum() / rho
+U_theory = U0 * np.exp(-nu * k**2 * steps)
+
+print("measured:", U_measured, " theory:", U_theory)
+assert abs(U_measured - U_theory) / U_theory < 0.02, "Shear wave test failed: decay does not match theory"
+print("Shear wave test passed")
