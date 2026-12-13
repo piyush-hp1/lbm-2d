@@ -183,3 +183,12 @@ assert np.isclose(f[7, 2, 5], 1.0), "Wall test 3 failed: north-east packet did n
 assert np.isclose(f.sum(), 1.0), "Wall test 4 failed: mass changed"
 
 print("Wall tests passed")
+
+def collide_grid(f, tau, solid=None):
+    nx, ny = f.shape[1], f.shape[2]
+    for x in range(nx):
+        for y in range(ny):
+            if solid is not None and solid[x, y]:
+                continue                       # wall cell: skip it
+            f[:, x, y] = collide_cell(f[:, x, y], tau)
+    return f
