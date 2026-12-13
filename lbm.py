@@ -151,3 +151,35 @@ U_theory = U0 * np.exp(-nu * k**2 * steps)
 print("measured:", U_measured, " theory:", U_theory)
 assert abs(U_measured - U_theory) / U_theory < 0.02, "Shear wave test failed: decay does not match theory"
 print("Shear wave test passed")
+
+#Wall
+opp = np.array([0, 3, 4, 1, 2, 7, 8, 5, 6])
+
+def bounce_back(f, solid):
+    f[:, solid] = f[opp][:, solid]
+    return f
+
+nx, ny = 5, 7
+solid = np.zeros((nx, ny), dtype=bool)
+solid[:, 0] = True
+solid[:, ny - 1] = True
+
+assert np.allclose(c[opp], -c), "Wall test 1 failed: opp array is wrong"
+
+f = np.zeros((9, nx, ny))
+f[2, 2, 5] = 1.0
+for step in range(2):
+    f = stream(f)
+    f = bounce_back(f, solid)
+assert np.isclose(f[4, 2, 5], 1.0), "Wall test 2 failed: north packet did not come back south"
+
+f = np.zeros((9, nx, ny))
+f[5, 2, 5] = 1.0                  # one packet heading north-east, at (2, 5)
+for step in range(2):
+    f = stream(f)
+    f = bounce_back(f, solid)
+assert np.isclose(f[7, 2, 5], 1.0), "Wall test 3 failed: north-east packet did not come back south-west"
+
+assert np.isclose(f.sum(), 1.0), "Wall test 4 failed: mass changed"
+
+print("Wall tests passed")
